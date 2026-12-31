@@ -27,36 +27,9 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan -H browser.todofor.ai >> ~/.ssh/known_hosts 2>/dev/null
 
-      # GH Actions disallows `secrets.*` in `if:` expressions. Forward the
-      # URL through env and short-circuit in the script.
-      - name: Annotate Grafana (start)
-        env:
-          GRAFANA_URL: ${{ secrets.GRAFANA_URL }}
-          GRAFANA_API_KEY: ${{ secrets.GRAFANA_API_KEY }}
-        run: |
-          [ -z "$GRAFANA_URL" ] && exit 0
-          curl -s -X POST "$GRAFANA_URL/api/annotations" \
-            -H "Authorization: Bearer $GRAFANA_API_KEY" \
-            -H "Content-Type: application/json" \
-            -d '{"text": "🚀 Deploy started: browser-manager", "tags": ["deploy", "start", "browser-manager"]}'
-
       - name: Deploy
         id: deploy
         run: ./deploy.sh
-
-      - name: Annotate Grafana (end)
-        if: always()
-        env:
-          GRAFANA_URL: ${{ secrets.GRAFANA_URL }}
-          GRAFANA_API_KEY: ${{ secrets.GRAFANA_API_KEY }}
-          STATUS: ${{ steps.deploy.outcome }}
-        run: |
-          [ -z "$GRAFANA_URL" ] && exit 0
-          EMOJI=$([[ "$STATUS" == "success" ]] && echo "✅" || echo "❌")
-          curl -s -X POST "$GRAFANA_URL/api/annotations" \
-            -H "Authorization: Bearer $GRAFANA_API_KEY" \
-            -H "Content-Type: application/json" \
-            -d "{\"text\": \"$EMOJI Deploy $STATUS: browser-manager\", \"tags\": [\"deploy\", \"$STATUS\", \"browser-manager\"]}"
 
       - name: Record deployment status
         if: always()
