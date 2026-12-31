@@ -305,7 +305,7 @@ HEADLESS=true
 HIBERNATE_DIR=/var/lib/browser-manager/hibernate
 # Persistent Chromium profiles (cookies, logins) — must live outside the release dir.
 PROFILE_DIR=/var/lib/browser-manager/profiles
-BROWSER_MANAGER_ADMIN_KEY=CHANGE_ME
+BROWSER_MANAGER_ADMIN_KEY=
 # Public CDP reconnect endpoint + auth enforcement (agent-browser / Playwright).
 CDP_PUBLIC_URL=wss://bm.todofor.ai
 CDP_REQUIRE_AUTH=true
@@ -314,7 +314,7 @@ ENVEOF
         fi
 
         if [ ! -f $SHARED/noise.env ]; then
-            echo "NOISE_LOCAL_PRIVATE_KEY=CHANGE_ME_32_BYTE_HEX" > $SHARED/noise.env
+            echo "NOISE_LOCAL_PRIVATE_KEY=" > $SHARED/noise.env
             chmod 600 $SHARED/noise.env
             echo "Created noise.env — set NOISE_LOCAL_PRIVATE_KEY in $SHARED/noise.env"
         fi
